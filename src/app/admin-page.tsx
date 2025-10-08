@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { io, Socket } from 'socket.io-client'
+import KeyGenerator from '../components/KeyGenerator'
 
 interface Client {
   id: string
@@ -36,6 +37,7 @@ export default function AdminDashboard() {
   const [userRole, setUserRole] = useState<UserRole>(null)
   const [loginCredentials, setLoginCredentials] = useState({ username: '', password: '' })
   const [activeTab, setActiveTab] = useState<'clients' | 'certificates' | 'settings'>('clients')
+  const [settingsTab, setSettingsTab] = useState<'general' | 'keys'>('general')
   const [newCertificate, setNewCertificate] = useState({ deviceName: '', publicKey: '' })
 
   useEffect(() => {
@@ -424,9 +426,25 @@ export default function AdminDashboard() {
 
         {activeTab === 'certificates' && userRole === 'master-admin' && (
           <div className="space-y-6">
+            {/* Key Generator Notice */}
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-center">
+                <div className="flex-shrink-0">
+                  <svg className="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="ml-3">
+                  <p className="text-sm text-blue-700">
+                    <strong>Certificate Management:</strong> Use "Add New Certificate" for existing keys or "Issue New Certificate" to generate keys and create certificates in one step.
+                  </p>
+                </div>
+              </div>
+            </div>
+
             {/* Add New Certificate */}
             <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-xl font-semibold mb-4">Issue New Certificate</h2>
+              <h2 className="text-xl font-semibold mb-4">Add New Certificate</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -460,6 +478,24 @@ export default function AdminDashboard() {
               >
                 Issue Certificate
               </button>
+            </div>
+
+            {/* Issue New Certificate with Key Generator */}
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h2 className="text-xl font-semibold mb-4">Issue New Certificate</h2>
+              <p className="text-gray-600 mb-6">
+                Generate new RSA key pairs and create certificates for device authentication. 
+                Generated keys will automatically populate the certificate form.
+              </p>
+              <KeyGenerator 
+                onKeysGenerated={(keys) => {
+                  // Auto-fill the certificate form with generated public key
+                  setNewCertificate(prev => ({
+                    ...prev,
+                    publicKey: keys.publicKey
+                  }));
+                }}
+              />
             </div>
 
             {/* Certificate List */}
@@ -540,35 +576,92 @@ export default function AdminDashboard() {
         )}
 
         {activeTab === 'settings' && (
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-xl font-semibold mb-4">System Settings</h2>
-            <div className="space-y-4">
-              <div>
-                <h3 className="font-medium mb-2">User Role</h3>
-                <p className="text-gray-600">
-                  Current role: <strong>{userRole === 'master-admin' ? 'Master Administrator' : 'Operator'}</strong>
-                </p>
-              </div>
-              <div>
-                <h3 className="font-medium mb-2">Permissions</h3>
-                <ul className="text-gray-600 space-y-1">
-                  {userRole === 'master-admin' ? (
-                    <>
-                      <li>✅ Issue and manage certificates</li>
-                      <li>✅ View all client connections</li>
-                      <li>✅ Approve/revoke device access</li>
-                      <li>✅ Full system administration</li>
-                    </>
-                  ) : (
-                    <>
-                      <li>✅ View connected clients</li>
-                      <li>✅ Communicate with clients</li>
-                      <li>✅ Control audio/video settings</li>
-                      <li>❌ Certificate management (Master Admin only)</li>
-                    </>
+          <div className="space-y-6">
+            {/* Settings Navigation */}
+            <div className="bg-white rounded-lg shadow-md">
+              <div className="border-b border-gray-200">
+                <nav className="-mb-px flex space-x-8 px-6">
+                  <button
+                    onClick={() => setSettingsTab('general')}
+                    className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                      settingsTab === 'general'
+                        ? 'border-blue-500 text-blue-600'
+                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    }`}
+                  >
+                    General Settings
+                  </button>
+                  {userRole === 'master-admin' && (
+                    <button
+                      onClick={() => setSettingsTab('keys')}
+                      className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                        settingsTab === 'keys'
+                          ? 'border-blue-500 text-blue-600'
+                          : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                      }`}
+                    >
+                      Key Management
+                    </button>
                   )}
-                </ul>
+                </nav>
               </div>
+
+              {/* General Settings Tab */}
+              {settingsTab === 'general' && (
+                <div className="p-6">
+                  <h2 className="text-xl font-semibold mb-4">System Settings</h2>
+                  <div className="space-y-4">
+                    <div>
+                      <h3 className="font-medium mb-2">User Role</h3>
+                      <p className="text-gray-600">
+                        Current role: <strong>{userRole === 'master-admin' ? 'Master Administrator' : 'Operator'}</strong>
+                      </p>
+                    </div>
+                    <div>
+                      <h3 className="font-medium mb-2">Permissions</h3>
+                      <ul className="text-gray-600 space-y-1">
+                        {userRole === 'master-admin' ? (
+                          <>
+                            <li>✅ Issue and manage certificates</li>
+                            <li>✅ Generate RSA key pairs</li>
+                            <li>✅ View all client connections</li>
+                            <li>✅ Approve/revoke device access</li>
+                            <li>✅ Full system administration</li>
+                          </>
+                        ) : (
+                          <>
+                            <li>✅ View connected clients</li>
+                            <li>✅ Communicate with clients</li>
+                            <li>✅ Control audio/video settings</li>
+                            <li>❌ Certificate management (Master Admin only)</li>
+                            <li>❌ Key generation (Master Admin only)</li>
+                          </>
+                        )}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Key Management Tab */}
+              {settingsTab === 'keys' && userRole === 'master-admin' && (
+                <div className="p-6">
+                  <h2 className="text-xl font-semibold mb-4">RSA Key Management</h2>
+                  <p className="text-gray-600 mb-6">
+                    Generate new RSA key pairs for device authentication. Use these keys to create 
+                    certificates for new devices connecting to the system.
+                  </p>
+                  <KeyGenerator 
+                    onKeysGenerated={(keys) => {
+                      // Optionally auto-fill the certificate form
+                      setNewCertificate(prev => ({
+                        ...prev,
+                        publicKey: keys.publicKey
+                      }));
+                    }}
+                  />
+                </div>
+              )}
             </div>
           </div>
         )}

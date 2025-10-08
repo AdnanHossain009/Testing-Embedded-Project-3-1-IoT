@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JSEncrypt Key Generation Test</title>
+    <script src="/jsencrypt.min.js"></script>
+</head>
+<body>
+    <h1>JSEncrypt Key Generation Test</h1>
+    <button onclick="generateKeys()">Generate Test Keys</button>
+    <div id="result"></div>
+
+    <script>
+        function generateKeys() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Generating keys...';
+            
+            try {
+                // Create JSEncrypt instance
+                const crypt = new JSEncrypt({ default_key_size: 2048 });
+                
+                // Generate keys
+                const privateKey = crypt.getPrivateKey();
+                const publicKey = crypt.getPublicKey();
+                
+                // Display results
+                resultDiv.innerHTML = `
+                    <h3>✅ Key Generation Successful!</h3>
+                    <h4>Public Key:</h4>
+                    <pre style="background: #f5f5f5; padding: 10px; overflow-x: auto;">${publicKey}</pre>
+                    <h4>Private Key:</h4>
+                    <pre style="background: #f5f5f5; padding: 10px; overflow-x: auto;">${privateKey}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<h3>❌ Error: ${error.message}</h3>`;
+            }
+        }
+    </script>
+</body>
+</html>

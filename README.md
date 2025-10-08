@@ -5,7 +5,10 @@ A real-time communication platform for assisting blind individuals through WebSo
 ## 🎯 Features
 
 - **Device Authentication**: RSA public/private key pair authentication
+- **RSA Key Generation**: Built-in key generator using JSEncrypt library
+- **Certificate Authority**: Full certificate management system
 - **Real-time Communication**: WebSocket-based bidirectional communication
+- **Dual Authentication**: Master Admin and Operator roles with different permissions
 - **Operator Dashboard**: Web interface for operators to manage client connections
 - **Audio/Video Controls**: Toggle audio and microphone for communication
 - **Message Queue**: Parallel processing for call requests
@@ -81,12 +84,55 @@ python3 raspberry_pi_client.py
    - Server verifies signature with public key
    - Connection established upon successful verification
 
+## 🔑 Key Management & Certificate Authority
+
+### Dual Authentication System
+- **Master Administrator** (`master` / `admin123`): Full system control
+  - Generate RSA key pairs using JSEncrypt library
+  - Issue and manage device certificates
+  - Approve/revoke device access
+  - Full certificate authority capabilities
+
+- **Operator** (`operator` / `operator123`): Communication only
+  - View connected clients
+  - Communicate with authenticated devices
+  - Control audio/video settings
+  - No certificate management access
+
+### Key Generation Workflow
+1. **Login as Master Admin**: Access full administrative features
+2. **Navigate to Settings → Key Management**: Open RSA key generator
+3. **Generate Key Pairs**: Choose key size (1024-4096 bits) and generate
+4. **Secure Distribution**: Safely provide private keys to devices
+5. **Certificate Creation**: Use public keys to create device certificates
+6. **Device Authentication**: Devices use private keys for authentication
+
+### JSEncrypt Integration
+- **Client-side key generation** for enhanced security
+- **PEM format compatibility** with existing authentication system
+- **Multiple key sizes** for different security requirements
+- **Secure key handling** with copy/download functionality
+
 ## 🎮 Usage
+
+### For Master Administrators
+
+1. **Access Dashboard**: Navigate to `http://localhost:3000`
+2. **Login**: Use credentials `master` / `admin123`
+3. **Key Management**: 
+   - Go to Settings → Key Management
+   - Generate RSA key pairs for new devices
+   - Download/copy keys securely
+4. **Certificate Authority**:
+   - Issue new device certificates
+   - Approve pending certificates
+   - Revoke compromised certificates
+5. **Monitor System**: View all connected devices and their status
 
 ### For Operators
 
 1. **Access Dashboard**: Navigate to `http://localhost:3000`
-2. **Login**: Use password `operator123` 
+2. **Login**: Use credentials `operator` / `operator123`
 3. **View Clients**: See list of connected/authenticated devices
 4. **Connect to Client**: Click on a client to establish communication
 5. **Control Audio**: Toggle audio and microphone as needed
