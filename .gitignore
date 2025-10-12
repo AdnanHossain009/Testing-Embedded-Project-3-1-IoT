@@ -1,6 +1,7 @@
 # dependencies
 /node_modules
 /.npm-cache
+/.vscode
 /.pnp
 .pnp.js
 
