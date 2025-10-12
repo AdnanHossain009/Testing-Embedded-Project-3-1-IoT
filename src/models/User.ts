@@ -74,4 +74,5 @@ UserSchema.methods.toJSON = function() {
   return userObject;
 };
 
-export const User = mongoose.model<IUser>('User', UserSchema);
+// Prevent model overwrite error in development
+export const User = mongoose.models.User || mongoose.model<IUser>('User', UserSchema);

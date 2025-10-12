@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { io, Socket } from 'socket.io-client'
 import KeyGenerator from '../components/KeyGenerator'
+import OperatorManagement from '../components/OperatorManagement'
 
 interface Client {
   id: string
@@ -36,7 +37,8 @@ export default function AdminDashboard() {
   const [isClientVideoVisible, setIsClientVideoVisible] = useState(true)
   const [userRole, setUserRole] = useState<UserRole>(null)
   const [loginCredentials, setLoginCredentials] = useState({ username: '', password: '' })
-  const [activeTab, setActiveTab] = useState<'clients' | 'certificates' | 'settings'>('clients')
+  const [currentUser, setCurrentUser] = useState<{ username: string; role: UserRole } | null>(null)
+  const [activeTab, setActiveTab] = useState<'clients' | 'certificates' | 'operators' | 'settings'>('clients')
   const [settingsTab, setSettingsTab] = useState<'general' | 'keys'>('general')
   const [newCertificate, setNewCertificate] = useState({ deviceName: '', publicKey: '' })
 
@@ -79,15 +81,32 @@ export default function AdminDashboard() {
     }
   }, [userRole])
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     const { username, password } = loginCredentials
     
-    if (username === 'master' && password === 'admin123') {
-      setUserRole('master-admin')
-    } else if (username === 'operator' && password === 'operator123') {
-      setUserRole('operator')
-    } else {
-      alert('Invalid credentials')
+    try {
+      const response = await fetch('/api/auth', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await response.json();
+      
+      if (data.success) {
+        setUserRole(data.user.role as UserRole);
+        setCurrentUser({
+          username: data.user.username,
+          role: data.user.role as UserRole
+        });
+      } else {
+        alert(data.message || 'Invalid credentials');
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      alert('Login failed. Please try again.');
     }
   }
 
@@ -255,6 +274,18 @@ export default function AdminDashboard() {
                 }`}
               >
                 Certificate Authority
+              </button>
+            )}
+            {userRole === 'master-admin' && (
+              <button
+                onClick={() => setActiveTab('operators')}
+                className={`py-4 px-2 border-b-2 font-medium text-sm ${
+                  activeTab === 'operators'
+                    ? 'border-blue-500 text-blue-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                Operator Management
               </button>
             )}
             <button
@@ -573,6 +604,10 @@ export default function AdminDashboard() {
               </div>
             </div>
           </div>
+        )}
+
+        {activeTab === 'operators' && userRole === 'master-admin' && (
+          <OperatorManagement currentUser={currentUser} />
         )}
 
         {activeTab === 'settings' && (
