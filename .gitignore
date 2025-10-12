@@ -1,5 +1,6 @@
 # dependencies
 /node_modules
+/.npm-cache
 /.pnp
 .pnp.js
 
@@ -42,4 +43,6 @@ next-env.d.ts
 /logs
 *.log
 
+# OS
 **/.DS_Store
+**/Thumbs.db

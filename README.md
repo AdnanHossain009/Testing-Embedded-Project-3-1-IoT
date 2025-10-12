@@ -17,18 +17,21 @@ A real-time communication platform for assisting blind individuals through WebSo
 ## 🏗️ Architecture
 
 ### Server Components
+
 - **Next.js Frontend**: Operator dashboard (port 3000)
 - **WebSocket Server**: Real-time communication hub (port 3001)
 - **Authentication System**: RSA-based device verification
 
 ### Client Components
+
 - **Raspberry Pi Client**: Python-based client with GPIO controls
 - **Double-click Detection**: Call and end-call button functionality
 
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js 18+ 
+
+- Node.js 18+
 - npm or yarn
 - Python 3.8+ (for Raspberry Pi client)
 - Raspberry Pi with GPIO access (for hardware client)
@@ -36,12 +39,14 @@ A real-time communication platform for assisting blind individuals through WebSo
 ### Installation
 
 1. **Clone and setup the server:**
+
    ```bash
    cd "D:\\varsity imp files all\\Testing Web Socket"
    npm install
    ```
 
 2. **Install Python dependencies (for Raspberry Pi):**
+
    ```bash
    pip install -r requirements.txt
    ```
@@ -49,6 +54,7 @@ A real-time communication platform for assisting blind individuals through WebSo
 ### Running the System
 
 #### Option 1: Run both servers simultaneously
+
 ```bash
 npm run dev-full
 ```
@@ -56,23 +62,27 @@ npm run dev-full
 #### Option 2: Run servers separately
 
 **Terminal 1 - WebSocket Server:**
+
 ```bash
 npm run websocket-server
 ```
 
 **Terminal 2 - Next.js Frontend:**
+
 ```bash
 npm run dev
 ```
 
 #### Option 3: Run Raspberry Pi Client
+
 ```bash
 python3 raspberry_pi_client.py
 ```
 
 ## 🔐 Authentication Flow
 
-1. **Device Registration**: 
+1. **Device Registration**:
+
    - Raspberry Pi generates RSA key pair
    - Public key used as device identifier
    - Private key securely stored on device
@@ -87,7 +97,9 @@ python3 raspberry_pi_client.py
 ## 🔑 Key Management & Certificate Authority
 
 ### Dual Authentication System
+
 - **Master Administrator** (`master` / `admin123`): Full system control
+
   - Generate RSA key pairs using JSEncrypt library
   - Issue and manage device certificates
   - Approve/revoke device access
@@ -100,6 +112,7 @@ python3 raspberry_pi_client.py
   - No certificate management access
 
 ### Key Generation Workflow
+
 1. **Login as Master Admin**: Access full administrative features
 2. **Navigate to Settings → Key Management**: Open RSA key generator
 3. **Generate Key Pairs**: Choose key size (1024-4096 bits) and generate
@@ -108,6 +121,7 @@ python3 raspberry_pi_client.py
 6. **Device Authentication**: Devices use private keys for authentication
 
 ### JSEncrypt Integration
+
 - **Client-side key generation** for enhanced security
 - **PEM format compatibility** with existing authentication system
 - **Multiple key sizes** for different security requirements
@@ -119,7 +133,7 @@ python3 raspberry_pi_client.py
 
 1. **Access Dashboard**: Navigate to `http://localhost:3000`
 2. **Login**: Use credentials `master` / `admin123`
-3. **Key Management**: 
+3. **Key Management**:
    - Go to Settings → Key Management
    - Generate RSA key pairs for new devices
    - Download/copy keys securely
@@ -147,12 +161,14 @@ python3 raspberry_pi_client.py
 ## 📡 WebSocket Events
 
 ### Client Events
+
 - `client-auth-init`: Initiate authentication with public key
 - `client-auth-response`: Respond to server challenge
 - `client-call-request`: Request operator assistance
 - `client-end-call-request`: End current call
 
-### Server Events  
+### Server Events
+
 - `auth-challenge`: Send cryptographic challenge
 - `auth-success`: Confirm successful authentication
 - `auth-error`: Report authentication failure
@@ -161,6 +177,7 @@ python3 raspberry_pi_client.py
 - `mic-control`: Control client microphone
 
 ### Operator Events
+
 - `operator-connect`: Register as operator
 - `operator-connect-to-client`: Connect to specific client
 - `toggle-audio`: Control audio for client
@@ -169,11 +186,13 @@ python3 raspberry_pi_client.py
 ## 🔧 Configuration
 
 ### Server Configuration
+
 - **WebSocket Port**: 3001 (configurable in `server.js`)
 - **Frontend Port**: 3000 (Next.js default)
 - **CORS**: Currently allows all origins (modify in production)
 
 ### Raspberry Pi Configuration
+
 - **Call Button**: GPIO Pin 18
 - **End Call Button**: GPIO Pin 19
 - **Double-click Threshold**: 500ms
@@ -188,7 +207,7 @@ python3 raspberry_pi_client.py
 
 ## 📁 Project Structure
 
-```
+```*
 Testing Web Socket/
 ├── .github/
 │   └── copilot-instructions.md
@@ -217,16 +236,19 @@ Testing Web Socket/
 ### Common Issues
 
 1. **WebSocket Connection Failed**
+
    - Ensure server is running on port 3001
    - Check firewall settings
    - Verify WebSocket URL in client
 
 2. **Authentication Failed**
+
    - Check RSA key pair generation
    - Verify signature creation/verification
    - Ensure challenge is properly handled
 
 3. **GPIO Errors (Raspberry Pi)**
+
    - Run with sudo privileges
    - Check GPIO pin connections
    - Verify RPi.GPIO installation
@@ -239,11 +261,13 @@ Testing Web Socket/
 ### Debugging
 
 **Enable verbose logging:**
+
 ```bash
 DEBUG=* npm run websocket-server
 ```
 
 **Check server status:**
+
 ```bash
 curl http://localhost:3000/api/websocket
 ```
@@ -276,10 +300,7 @@ This project is licensed under the MIT License.
 ## 📞 Support
 
 For technical support or questions:
+
 - Create an issue in the repository
 - Review the troubleshooting section
 - Check WebSocket server logs for debugging
-
----
-
-**Built with ❤️ for accessibility and assistance**

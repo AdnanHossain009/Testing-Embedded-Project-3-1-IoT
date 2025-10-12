@@ -18,7 +18,7 @@ class BlindAssistanceServer {
     })
 
     this.setupSocketHandlers()
-    
+
     server.listen(port, () => {
       console.log(`🚀 Blind Assistance WebSocket Server running on port ${port}`)
       console.log(`📡 Operator Dashboard: http://localhost:3000`)
@@ -85,11 +85,11 @@ class BlindAssistanceServer {
       }
 
       this.clients.set(clientId, client)
-      
+
       // Send challenge to client for signing
-      socket.emit('auth-challenge', { 
-        clientId: clientId, 
-        challenge: challenge 
+      socket.emit('auth-challenge', {
+        clientId: clientId,
+        challenge: challenge
       })
 
       console.log(`🔐 Authentication initiated for client ${clientId}`)
@@ -109,14 +109,14 @@ class BlindAssistanceServer {
 
       // Verify the signature using the client's public key
       const isValid = this.verifySignature(client.challenge, data.signature, client.publicKey)
-      
+
       if (isValid) {
         client.isAuthenticated = true
         client.challenge = undefined
-        
-        socket.emit('auth-success', { 
+
+        socket.emit('auth-success', {
           message: 'You are connected and authenticated',
-          clientId: data.clientId 
+          clientId: data.clientId
         })
 
         // Notify operators about new authenticated client
@@ -148,7 +148,7 @@ class BlindAssistanceServer {
     }
 
     this.operators.set(operatorId, operator)
-    
+
     // Send current client list to operator
     const clientList = Array.from(this.clients.values()).map(client => ({
       id: client.id,
@@ -168,7 +168,7 @@ class BlindAssistanceServer {
 
     if (operator && client && client.isAuthenticated) {
       operator.connectedClientId = clientId
-      
+
       // Notify client that operator is connecting
       client.socket.emit('operator-connected', {
         operatorId: operator.id,

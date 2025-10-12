@@ -14,7 +14,7 @@ const UserSchema = new mongoose.Schema({
   lastLogin: Date
 }, { timestamps: true });
 
-UserSchema.pre('save', async function(next) {
+UserSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();
   this.password = await bcrypt.hash(this.password, 12);
   next();
@@ -30,7 +30,7 @@ async function initializeDatabase() {
 
     // Check if master admin exists
     const existingAdmin = await User.findOne({ username: 'master', role: 'master-admin' });
-    
+
     if (existingAdmin) {
       console.log('✅ Master admin already exists');
     } else {
@@ -42,7 +42,7 @@ async function initializeDatabase() {
         createdBy: 'system',
         isActive: true
       });
-      
+
       await masterAdmin.save();
       console.log('✅ Master admin created successfully');
       console.log('   Username: master');
@@ -51,7 +51,7 @@ async function initializeDatabase() {
 
     // Create sample operator for testing
     const existingOperator = await User.findOne({ username: 'operator', role: 'operator' });
-    
+
     if (!existingOperator) {
       const sampleOperator = new User({
         username: 'operator',
@@ -60,7 +60,7 @@ async function initializeDatabase() {
         createdBy: 'master',
         isActive: true
       });
-      
+
       await sampleOperator.save();
       console.log('✅ Sample operator created successfully');
       console.log('   Username: operator');
@@ -71,7 +71,7 @@ async function initializeDatabase() {
 
     console.log('\n🎉 Database initialization completed!');
     console.log('\n📊 Database Statistics:');
-    
+
     const stats = await Promise.all([
       User.countDocuments({ role: 'master-admin' }),
       User.countDocuments({ role: 'operator' }),
