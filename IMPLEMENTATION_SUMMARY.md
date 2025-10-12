@@ -5,6 +5,7 @@
 ### ✅ **1. Dual Authentication System**
 
 #### **Master Admin Access**
+
 - **Username:** `master`
 - **Password:** `admin123`
 - **Permissions:**
@@ -15,6 +16,7 @@
   - ✅ Full operator capabilities
 
 #### **Operator Access**
+
 - **Username:** `operator`
 - **Password:** `operator123`
 - **Permissions:**
@@ -28,7 +30,9 @@
 ### ✅ **2. Advanced Admin Panel Features**
 
 #### **Certificate Authority (Master Admin Only)**
+
 - **Issue New Certificates:**
+
   - Device name input
   - Public key paste field
   - Automatic certificate generation
@@ -42,7 +46,9 @@
   - Action buttons (Approve/Revoke)
 
 #### **Client Management Dashboard**
+
 - **Real-time Client List:**
+
   - Device names or client IDs
   - Connection status indicators
   - Authentication status indicators
@@ -58,7 +64,9 @@
 ### ✅ **3. Operator Communication Controls**
 
 #### **Operator Audio Controls**
+
 - **My Audio Toggle:**
+
   - ON (Green) = Operator audio transmitted to client
   - OFF (Gray) = Operator audio muted
   - Real-time WebSocket sync
@@ -69,7 +77,9 @@
   - Independent audio control
 
 #### **Client Media Management**
+
 - **Client Video Control:**
+
   - VISIBLE = Video feed displayed
   - HIDDEN = Video feed hidden from operator
   - Real-time UI updates
@@ -82,12 +92,14 @@
 ### ✅ **4. WebSocket Server Architecture**
 
 #### **Real-time Communication**
+
 - **Port 3001** = WebSocket server
 - **RSA Authentication** = Public/private key security
 - **Challenge-Response** = Prevents replay attacks
 - **Device Identification** = Public key as unique ID
 
 #### **Message Queue System**
+
 - **Parallel Processing** = Handle multiple requests
 - **Call Request Queue** = Button press events
 - **Status Broadcasting** = Real-time updates to all operators
@@ -95,12 +107,14 @@
 ### ✅ **5. Raspberry Pi Client (Python)**
 
 #### **Hardware Integration**
+
 - **GPIO Pin 18** = Call button (double-click to request help)
 - **GPIO Pin 19** = End call button (double-click to end)
 - **Button Detection** = 500ms double-click threshold
 - **Auto-reconnection** = Handles network interruptions
 
 #### **Security Features**
+
 - **RSA Key Generation** = 2048-bit keys
 - **Key Storage** = `/home/pi/blind_assistance/`
 - **Automatic Authentication** = Seamless device verification
@@ -109,12 +123,14 @@
 ### ✅ **6. User Interface Features**
 
 #### **Responsive Design**
+
 - **Mobile Compatible** = Works on all devices
 - **Tailwind CSS** = Modern, clean interface
 - **Real-time Updates** = No page refresh needed
 - **Intuitive Controls** = Clear toggle buttons
 
 #### **Visual Feedback**
+
 - **Status Animations** = Live audio visualizer
 - **Color Coding** = Intuitive status indicators
 - **Instant Updates** = Real-time UI changes
@@ -123,12 +139,14 @@
 ### ✅ **7. Security Implementation**
 
 #### **Authentication Layers**
+
 - **Operator Login** = Username/password protection
 - **Device Authentication** = RSA public key verification
 - **Challenge Verification** = Cryptographic signatures
 - **Session Management** = Secure logout functionality
 
 #### **Authorization Control**
+
 - **Role-based Access** = Master Admin vs Operator
 - **Feature Restrictions** = Certificate authority limited to admins
 - **Permission Validation** = UI hides restricted features
@@ -136,6 +154,7 @@
 ## 🔧 **How to Test Everything**
 
 ### **1. Start the System**
+
 ```bash
 # Terminal 1 - WebSocket Server
 npm run websocket-server
@@ -148,11 +167,13 @@ npm run dev-full
 ```
 
 ### **2. Access the Admin Panel**
+
 - **URL:** `http://localhost:3000`
 - **Master Admin:** master / admin123
 - **Operator:** operator / operator123
 
 ### **3. Test Master Admin Features**
+
 1. **Login as Master Admin**
 2. **Go to Certificate Authority tab**
 3. **Issue a new certificate:**
@@ -162,6 +183,7 @@ npm run dev-full
 5. **Test revoke functionality**
 
 ### **4. Test Operator Features**
+
 1. **Login as Operator**
 2. **View clients list** (no Certificate Authority tab)
 3. **Test communication controls:**
@@ -171,6 +193,7 @@ npm run dev-full
    - Control client audio
 
 ### **5. Test Raspberry Pi Client**
+
 ```bash
 # Install Python dependencies
 pip install -r requirements.txt
@@ -180,6 +203,7 @@ python3 raspberry_pi_client.py
 ```
 
 ### **6. Test WebSocket Communication**
+
 - **Check browser console** for WebSocket messages
 - **Monitor server logs** for connections
 - **Test real-time updates** by connecting/disconnecting clients
@@ -187,56 +211,63 @@ python3 raspberry_pi_client.py
 ## 📱 **Live Demo Features**
 
 ### **Real-time Client Simulation**
+
 Open browser console and paste this code to simulate a Raspberry Pi client:
 
 ```javascript
-const socket = io('http://localhost:3001');
-const fakePublicKey = "-----BEGIN PUBLIC KEY-----\\nMIIBIjANBgkqhkiG9w0BAQ...\\n-----END PUBLIC KEY-----";
+const socket = io("http://localhost:3001");
+const fakePublicKey =
+  "-----BEGIN PUBLIC KEY-----\\nMIIBIjANBgkqhkiG9w0BAQ...\\n-----END PUBLIC KEY-----";
 
-socket.emit('client-auth-init', { publicKey: fakePublicKey });
+socket.emit("client-auth-init", { publicKey: fakePublicKey });
 
-socket.on('auth-challenge', (data) => {
-    console.log('Challenge received:', data);
-    socket.emit('client-auth-response', {
-        clientId: data.clientId,
-        signature: 'fake_signature_for_demo'
-    });
+socket.on("auth-challenge", (data) => {
+  console.log("Challenge received:", data);
+  socket.emit("client-auth-response", {
+    clientId: data.clientId,
+    signature: "fake_signature_for_demo",
+  });
 });
 
 // Simulate call request after 3 seconds
 setTimeout(() => {
-    socket.emit('client-call-request', { 
-        clientId: 'demo-client',
-        timestamp: new Date()
-    });
+  socket.emit("client-call-request", {
+    clientId: "demo-client",
+    timestamp: new Date(),
+  });
 }, 3000);
 ```
 
 ## 🎯 **Key Achievements**
 
 ### ✅ **Complete Dual-Role System**
+
 - Master Admin with full certificate authority
 - Operator with communication-only access
 - Proper permission separation
 
 ### ✅ **Real-time Communication**
+
 - WebSocket-based live updates
 - Instant status changes
 - No page refresh required
 
 ### ✅ **Professional UI/UX**
+
 - Clean, modern interface
 - Intuitive controls
 - Mobile-responsive design
 - Real-time visual feedback
 
 ### ✅ **Security First**
+
 - RSA encryption
 - Role-based access control
 - Secure authentication flow
 - Device verification
 
 ### ✅ **Hardware Integration**
+
 - Raspberry Pi GPIO support
 - Button detection
 - Auto-reconnection

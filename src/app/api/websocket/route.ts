@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 // This is a Next.js API route that provides information about the WebSocket server
-export async function GET(request: NextRequest) {
+export async function GET() {
   return NextResponse.json({
     status: 'WebSocket server should be running on port 3001',
     endpoints: {
@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const body = await request.json()
-  
+
   // Handle any REST API requests here if needed
   return NextResponse.json({
     message: 'WebSocket communication is handled on port 3001',

@@ -61,14 +61,14 @@ export default function AdminDashboard() {
 
       // Listen for call requests
       newSocket.on('call-request', (data: { clientId: string, timestamp: Date }) => {
-        setClients(prev => prev.map(c => 
+        setClients(prev => prev.map(c =>
           c.id === data.clientId ? { ...c, status: 'calling' as const } : c
         ))
       })
 
       // Listen for authentication updates
       newSocket.on('authentication-status', (data: { clientId: string, authenticated: boolean }) => {
-        setClients(prev => prev.map(c => 
+        setClients(prev => prev.map(c =>
           c.id === data.clientId ? { ...c, isAuthenticated: data.authenticated } : c
         ))
       })
@@ -81,7 +81,7 @@ export default function AdminDashboard() {
 
   const handleLogin = () => {
     const { username, password } = loginCredentials
-    
+
     if (username === 'master' && password === 'admin123') {
       setUserRole('master-admin')
     } else if (username === 'operator' && password === 'operator123') {
@@ -96,7 +96,7 @@ export default function AdminDashboard() {
     if (socket) {
       socket.emit('operator-connect-to-client', clientId)
       // Update client status to in-call
-      setClients(prev => prev.map(c => 
+      setClients(prev => prev.map(c =>
         c.id === clientId ? { ...c, status: 'in-call' as const } : c
       ))
     }
@@ -105,9 +105,9 @@ export default function AdminDashboard() {
   const toggleOperatorAudio = () => {
     setIsOperatorAudioEnabled(!isOperatorAudioEnabled)
     if (socket && selectedClient) {
-      socket.emit('toggle-operator-audio', { 
-        clientId: selectedClient, 
-        enabled: !isOperatorAudioEnabled 
+      socket.emit('toggle-operator-audio', {
+        clientId: selectedClient,
+        enabled: !isOperatorAudioEnabled
       })
     }
   }
@@ -115,30 +115,30 @@ export default function AdminDashboard() {
   const toggleOperatorMic = () => {
     setIsOperatorMicEnabled(!isOperatorMicEnabled)
     if (socket && selectedClient) {
-      socket.emit('toggle-operator-mic', { 
-        clientId: selectedClient, 
-        enabled: !isOperatorMicEnabled 
+      socket.emit('toggle-operator-mic', {
+        clientId: selectedClient,
+        enabled: !isOperatorMicEnabled
       })
     }
   }
 
   const approveCertificate = (certId: string) => {
-    setCertificates(prev => prev.map(cert => 
-      cert.id === certId 
+    setCertificates(prev => prev.map(cert =>
+      cert.id === certId
         ? { ...cert, status: 'active' as const, approvedBy: loginCredentials.username }
         : cert
     ))
-    
+
     if (socket) {
       socket.emit('certificate-approved', { certificateId: certId })
     }
   }
 
   const revokeCertificate = (certId: string) => {
-    setCertificates(prev => prev.map(cert => 
+    setCertificates(prev => prev.map(cert =>
       cert.id === certId ? { ...cert, status: 'revoked' as const } : cert
     ))
-    
+
     if (socket) {
       socket.emit('certificate-revoked', { certificateId: certId })
     }
@@ -153,7 +153,7 @@ export default function AdminDashboard() {
       status: 'pending',
       approvedBy: ''
     }
-    
+
     setCertificates(prev => [...prev, newCert])
     setNewCertificate({ deviceName: '', publicKey: '' })
   }
@@ -237,33 +237,30 @@ export default function AdminDashboard() {
           <nav className="flex space-x-8">
             <button
               onClick={() => setActiveTab('clients')}
-              className={`py-4 px-2 border-b-2 font-medium text-sm ${
-                activeTab === 'clients'
+              className={`py-4 px-2 border-b-2 font-medium text-sm ${activeTab === 'clients'
                   ? 'border-blue-500 text-blue-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
+                }`}
             >
               Client Management
             </button>
             {userRole === 'master-admin' && (
               <button
                 onClick={() => setActiveTab('certificates')}
-                className={`py-4 px-2 border-b-2 font-medium text-sm ${
-                  activeTab === 'certificates'
+                className={`py-4 px-2 border-b-2 font-medium text-sm ${activeTab === 'certificates'
                     ? 'border-blue-500 text-blue-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700'
-                }`}
+                  }`}
               >
                 Certificate Authority
               </button>
             )}
             <button
               onClick={() => setActiveTab('settings')}
-              className={`py-4 px-2 border-b-2 font-medium text-sm ${
-                activeTab === 'settings'
+              className={`py-4 px-2 border-b-2 font-medium text-sm ${activeTab === 'settings'
                   ? 'border-blue-500 text-blue-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
+                }`}
             >
               Settings
             </button>
@@ -282,24 +279,21 @@ export default function AdminDashboard() {
                 {clients.map((client) => (
                   <div
                     key={client.id}
-                    className={`p-3 border rounded cursor-pointer transition-colors ${
-                      selectedClient === client.id
+                    className={`p-3 border rounded cursor-pointer transition-colors ${selectedClient === client.id
                         ? 'border-blue-500 bg-blue-50'
                         : 'border-gray-200 hover:border-gray-300'
-                    }`}
+                      }`}
                     onClick={() => handleClientSelect(client.id)}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-medium">{client.deviceName || `Client ${client.id.slice(0, 8)}`}</span>
                       <div className="flex space-x-2">
-                        <span className={`w-3 h-3 rounded-full ${
-                          client.status === 'online' ? 'bg-green-500' :
-                          client.status === 'calling' ? 'bg-yellow-500' :
-                          client.status === 'in-call' ? 'bg-blue-500' : 'bg-red-500'
-                        }`}></span>
-                        <span className={`w-3 h-3 rounded-full ${
-                          client.isAuthenticated ? 'bg-blue-500' : 'bg-yellow-500'
-                        }`}></span>
+                        <span className={`w-3 h-3 rounded-full ${client.status === 'online' ? 'bg-green-500' :
+                            client.status === 'calling' ? 'bg-yellow-500' :
+                              client.status === 'in-call' ? 'bg-blue-500' : 'bg-red-500'
+                          }`}></span>
+                        <span className={`w-3 h-3 rounded-full ${client.isAuthenticated ? 'bg-blue-500' : 'bg-yellow-500'
+                          }`}></span>
                       </div>
                     </div>
                     <div className="text-sm text-gray-500 mt-1">
@@ -322,28 +316,26 @@ export default function AdminDashboard() {
                   <h2 className="text-xl font-semibold mb-4">
                     Communication with {clients.find(c => c.id === selectedClient)?.deviceName || `Client ${selectedClient.slice(0, 8)}`}
                   </h2>
-                  
+
                   {/* Operator Controls */}
                   <div className="bg-gray-50 p-4 rounded-lg mb-6">
                     <h3 className="font-medium mb-3">Operator Controls</h3>
                     <div className="flex space-x-4">
                       <button
                         onClick={toggleOperatorAudio}
-                        className={`px-4 py-2 rounded font-medium ${
-                          isOperatorAudioEnabled 
-                            ? 'bg-green-600 text-white hover:bg-green-700' 
+                        className={`px-4 py-2 rounded font-medium ${isOperatorAudioEnabled
+                            ? 'bg-green-600 text-white hover:bg-green-700'
                             : 'bg-gray-300 text-gray-700 hover:bg-gray-400'
-                        }`}
+                          }`}
                       >
                         My Audio: {isOperatorAudioEnabled ? 'ON' : 'OFF'}
                       </button>
                       <button
                         onClick={toggleOperatorMic}
-                        className={`px-4 py-2 rounded font-medium ${
-                          isOperatorMicEnabled 
-                            ? 'bg-red-600 text-white hover:bg-red-700' 
+                        className={`px-4 py-2 rounded font-medium ${isOperatorMicEnabled
+                            ? 'bg-red-600 text-white hover:bg-red-700'
                             : 'bg-gray-300 text-gray-700 hover:bg-gray-400'
-                        }`}
+                          }`}
                       >
                         My Microphone: {isOperatorMicEnabled ? 'ON' : 'OFF'}
                       </button>
@@ -389,21 +381,19 @@ export default function AdminDashboard() {
                   <div className="flex space-x-4">
                     <button
                       onClick={() => setIsClientVideoVisible(!isClientVideoVisible)}
-                      className={`px-4 py-2 rounded font-medium ${
-                        isClientVideoVisible 
-                          ? 'bg-blue-600 text-white hover:bg-blue-700' 
+                      className={`px-4 py-2 rounded font-medium ${isClientVideoVisible
+                          ? 'bg-blue-600 text-white hover:bg-blue-700'
                           : 'bg-gray-300 text-gray-700 hover:bg-gray-400'
-                      }`}
+                        }`}
                     >
                       Client Video: {isClientVideoVisible ? 'VISIBLE' : 'HIDDEN'}
                     </button>
                     <button
                       onClick={() => setIsClientAudioVisible(!isClientAudioVisible)}
-                      className={`px-4 py-2 rounded font-medium ${
-                        isClientAudioVisible 
-                          ? 'bg-blue-600 text-white hover:bg-blue-700' 
+                      className={`px-4 py-2 rounded font-medium ${isClientAudioVisible
+                          ? 'bg-blue-600 text-white hover:bg-blue-700'
                           : 'bg-gray-300 text-gray-700 hover:bg-gray-400'
-                      }`}
+                        }`}
                     >
                       Client Audio: {isClientAudioVisible ? 'AUDIBLE' : 'MUTED'}
                     </button>
@@ -436,7 +426,7 @@ export default function AdminDashboard() {
                 </div>
                 <div className="ml-3">
                   <p className="text-sm text-blue-700">
-                    <strong>Certificate Management:</strong> Use "Add New Certificate" for existing keys or "Issue New Certificate" to generate keys and create certificates in one step.
+                    <strong>Certificate Management:</strong> Use &quot;Add New Certificate&quot; for existing keys or &quot;Issue New Certificate&quot; to generate keys and create certificates in one step.
                   </p>
                 </div>
               </div>
@@ -484,10 +474,10 @@ export default function AdminDashboard() {
             <div className="bg-white rounded-lg shadow-md p-6">
               <h2 className="text-xl font-semibold mb-4">Issue New Certificate</h2>
               <p className="text-gray-600 mb-6">
-                Generate new RSA key pairs and create certificates for device authentication. 
+                Generate new RSA key pairs and create certificates for device authentication.
                 Generated keys will automatically populate the certificate form.
               </p>
-              <KeyGenerator 
+              <KeyGenerator
                 onKeysGenerated={(keys) => {
                   // Auto-fill the certificate form with generated public key
                   setNewCertificate(prev => ({
@@ -529,11 +519,10 @@ export default function AdminDashboard() {
                           {cert.deviceName}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                            cert.status === 'active' ? 'bg-green-100 text-green-800' :
-                            cert.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                            'bg-red-100 text-red-800'
-                          }`}>
+                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${cert.status === 'active' ? 'bg-green-100 text-green-800' :
+                              cert.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                                'bg-red-100 text-red-800'
+                            }`}>
                             {cert.status.toUpperCase()}
                           </span>
                         </td>
@@ -583,22 +572,20 @@ export default function AdminDashboard() {
                 <nav className="-mb-px flex space-x-8 px-6">
                   <button
                     onClick={() => setSettingsTab('general')}
-                    className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                      settingsTab === 'general'
+                    className={`py-4 px-1 border-b-2 font-medium text-sm ${settingsTab === 'general'
                         ? 'border-blue-500 text-blue-600'
                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                    }`}
+                      }`}
                   >
                     General Settings
                   </button>
                   {userRole === 'master-admin' && (
                     <button
                       onClick={() => setSettingsTab('keys')}
-                      className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                        settingsTab === 'keys'
+                      className={`py-4 px-1 border-b-2 font-medium text-sm ${settingsTab === 'keys'
                           ? 'border-blue-500 text-blue-600'
                           : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                      }`}
+                        }`}
                     >
                       Key Management
                     </button>
@@ -648,10 +635,10 @@ export default function AdminDashboard() {
                 <div className="p-6">
                   <h2 className="text-xl font-semibold mb-4">RSA Key Management</h2>
                   <p className="text-gray-600 mb-6">
-                    Generate new RSA key pairs for device authentication. Use these keys to create 
+                    Generate new RSA key pairs for device authentication. Use these keys to create
                     certificates for new devices connecting to the system.
                   </p>
-                  <KeyGenerator 
+                  <KeyGenerator
                     onKeysGenerated={(keys) => {
                       // Optionally auto-fill the certificate form
                       setNewCertificate(prev => ({

@@ -3,9 +3,20 @@
 import React, { useState } from 'react';
 
 // Define JSEncrypt interface for TypeScript
+interface JSEncryptOptions {
+  default_key_size?: number;
+}
+
+interface JSEncryptInstance {
+  getPrivateKey: () => string;
+  getPublicKey: () => string;
+}
+
+type JSEncryptConstructor = new (options?: JSEncryptOptions) => JSEncryptInstance;
+
 declare global {
   interface Window {
-    JSEncrypt: any;
+    JSEncrypt?: JSEncryptConstructor;
   }
 }
 
@@ -46,7 +57,11 @@ const KeyGenerator: React.FC<KeyGeneratorProps> = ({ onKeysGenerated }) => {
       await loadJSEncrypt();
       
       // Create new JSEncrypt instance
-      const crypt = new window.JSEncrypt({ default_key_size: keySize });
+      const JSEncrypt = window.JSEncrypt;
+      if (!JSEncrypt) {
+        throw new Error('JSEncrypt constructor not available on window');
+      }
+      const crypt = new JSEncrypt({ default_key_size: keySize });
       
       // Generate key pair
       const privateKey = crypt.getPrivateKey();

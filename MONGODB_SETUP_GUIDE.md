@@ -16,36 +16,38 @@ This guide will help you install MongoDB on D drive and set up the database for 
 ### Step 1: Install MongoDB on D Drive
 
 1. **Run the automated setup script:**
+
    ```bash
    npm run install-mongodb
    ```
+
    OR manually run:
+
    ```bash
    install-mongodb-d-drive.bat
    ```
 
-2. **Download MongoDB Community Server:**
-   - Go to: https://www.mongodb.com/try/download/community
-   - Select: Windows x64
-   - Download the `.msi` installer
+2. **Download & Install MongoDB Community Server:**
+
+   - Go to: [MongoDB Community Server](https://www.mongodb.com/try/download/community)
 
 3. **Install MongoDB:**
-   - Run the downloaded `.msi` file as Administrator
-   - Choose **"Custom"** installation
-   - Set installation path to: `D:\MongoDB\Server\7.0`
+
    - **Uncheck** "Install MongoDB as a Service" (we'll do it manually)
    - **Uncheck** "Install MongoDB Compass" (optional)
 
 4. **Add MongoDB to System PATH:**
-   - Open System Properties → Environment Variables
-   - Add to System PATH: `D:\MongoDB\Server\7.0\bin`
+
+   - Add `<Path-to-MongoDB>/Server/<version>/bin` to System PATH
 
 5. **Install MongoDB as Windows Service:**
+
    ```bash
    mongod --config "D:\MongoDB\config\mongod.conf" --install --serviceName "MongoDB"
    ```
 
 6. **Start MongoDB Service:**
+
    ```bash
    net start MongoDB
    ```
@@ -53,14 +55,17 @@ This guide will help you install MongoDB on D drive and set up the database for 
 ### Step 2: Initialize Database
 
 1. **Initialize the database with default users:**
+
    ```bash
    npm run init-db
    ```
 
 2. **Verify installation:**
+
    ```bash
    mongo
    ```
+
    ```javascript
    show dbs
    use blind_assistance_system
@@ -70,7 +75,7 @@ This guide will help you install MongoDB on D drive and set up the database for 
 
 ## 🏗️ Project Structure
 
-```
+```*
 📁 Database Structure (MongoDB):
 ├── 📊 Collections:
 │   ├── users (operators + master admin)
@@ -98,18 +103,21 @@ This guide will help you install MongoDB on D drive and set up the database for 
 After initialization, these accounts will be available:
 
 ### Master Administrator
+
 - **Username:** `master`
 - **Password:** `admin123`
 - **Permissions:** Full system control + operator management
 
 ### Sample Operator
+
 - **Username:** `operator`
 - **Password:** `operator123`
 - **Permissions:** Client communication only
 
 ## 🎯 Multi-Operator Features
 
-### Master Admin Capabilities:
+### Master Admin Capabilities
+
 - ✅ Create new operators
 - ✅ Activate/deactivate operators
 - ✅ Delete operators
@@ -118,7 +126,8 @@ After initialization, these accounts will be available:
 - ✅ View system statistics
 - ✅ All operator permissions
 
-### Operator Capabilities:
+### Operator Capabilities
+
 - ✅ View connected clients
 - ✅ Communicate with clients
 - ✅ Control audio/video settings
@@ -126,7 +135,8 @@ After initialization, these accounts will be available:
 - ❌ Cannot manage certificates
 - ❌ No administrative access
 
-### Security Features:
+### Security Features
+
 - 🔒 **No signup functionality** - only Master Admin can create operators
 - 🔒 **Password hashing** with bcrypt (12 rounds)
 - 🔒 **Role-based access control**
@@ -136,12 +146,14 @@ After initialization, these accounts will be available:
 ## 🚀 Usage
 
 1. **Start the application:**
+
    ```bash
    npm run dev-full
    ```
 
 2. **Access the dashboard:**
-   - Open: http://localhost:3000
+
+   - Open: [http://localhost:3000](http://localhost:3000)
    - Login as master admin or operator
 
 3. **Create new operators (Master Admin only):**
@@ -151,6 +163,7 @@ After initialization, these accounts will be available:
 ## 📊 Database Schema
 
 ### Users Collection
+
 ```javascript
 {
   _id: ObjectId,
@@ -166,6 +179,7 @@ After initialization, these accounts will be available:
 ```
 
 ### Certificates Collection
+
 ```javascript
 {
   _id: ObjectId,
@@ -182,6 +196,7 @@ After initialization, these accounts will be available:
 ```
 
 ### Client Sessions Collection
+
 ```javascript
 {
   _id: ObjectId,
@@ -202,6 +217,7 @@ After initialization, these accounts will be available:
 ## 🔧 Configuration
 
 ### Environment Variables (.env.local)
+
 ```bash
 MONGODB_URI=mongodb://localhost:27017/blind_assistance_system
 NODE_ENV=development
@@ -211,6 +227,7 @@ BCRYPT_ROUNDS=12
 ```
 
 ### MongoDB Configuration (D:\MongoDB\config\mongod.conf)
+
 ```yaml
 storage:
   dbPath: "D:\\MongoDB\\data\\db"
@@ -230,6 +247,7 @@ net:
 ## 🛠️ Troubleshooting
 
 ### MongoDB Service Issues
+
 ```bash
 # Check service status
 sc query MongoDB
@@ -245,6 +263,7 @@ net stop MongoDB && net start MongoDB
 ```
 
 ### Database Connection Issues
+
 ```bash
 # Test connection
 mongo mongodb://localhost:27017/blind_assistance_system
@@ -254,6 +273,7 @@ type "D:\MongoDB\logs\mongod.log"
 ```
 
 ### Reset Database
+
 ```bash
 # Stop MongoDB
 net stop MongoDB

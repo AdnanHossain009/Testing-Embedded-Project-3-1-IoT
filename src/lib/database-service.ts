@@ -1,6 +1,39 @@
 import { Certificate, ClientSession, ICertificate, IClientSession, IOperatorSession, IUser, OperatorSession, User } from '../models';
 import connectDB from './mongodb';
 
+const isDuplicateKeyError = (error: unknown): error is { code: number } =>
+  typeof error === 'object' &&
+  error !== null &&
+  'code' in error &&
+  typeof (error as { code: unknown }).code === 'number';
+
+type ClientStatus = 'online' | 'calling' | 'in-call' | 'offline';
+
+type ClientSessionUpdate = {
+  status: ClientStatus;
+  lastActivity: Date;
+  isAuthenticated?: boolean;
+  isConnected?: boolean;
+  disconnectedAt?: Date;
+};
+
+interface SystemStats {
+  operators: {
+    total: number;
+    active: number;
+  };
+  certificates: {
+    total: number;
+    active: number;
+  };
+  clients: {
+    connected: number;
+  };
+  sessions: {
+    total: number;
+  };
+}
+
 class DatabaseService {
   constructor() {
     this.initialize();
@@ -68,7 +101,7 @@ class DatabaseService {
 
       return operator;
     } catch (error) {
-      if ((error as any).code === 11000) {
+      if (isDuplicateKeyError(error) && error.code === 11000) {
         throw new Error('Username already exists');
       }
       throw error;
@@ -119,7 +152,7 @@ class DatabaseService {
         status: 'pending'
       });
     } catch (error) {
-      if ((error as any).code === 11000) {
+      if (isDuplicateKeyError(error) && error.code === 11000) {
         throw new Error('Public key already exists');
       }
       throw error;
@@ -217,11 +250,11 @@ class DatabaseService {
 
   async updateClientStatus(
     clientId: string, 
-    status: 'online' | 'calling' | 'in-call' | 'offline',
+    status: ClientStatus,
     isAuthenticated?: boolean
   ): Promise<IClientSession | null> {
     try {
-      const updateData: any = {
+      const updateData: ClientSessionUpdate = {
         status,
         lastActivity: new Date()
       };
@@ -311,7 +344,7 @@ class DatabaseService {
   }
 
   // Analytics and Statistics
-  async getSystemStats(): Promise<any> {
+  async getSystemStats(): Promise<SystemStats | null> {
     try {
       const [
         totalOperators,

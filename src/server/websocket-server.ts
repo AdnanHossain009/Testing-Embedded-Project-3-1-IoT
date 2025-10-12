@@ -1,11 +1,11 @@
 import crypto from 'crypto'
 import { createServer } from 'http'
 import NodeRSA from 'node-rsa'
-import { Server } from 'socket.io'
+import { Server, Socket } from 'socket.io'
 
 interface Client {
   id: string
-  socket: any
+  socket: Socket
   publicKey: string
   isAuthenticated: boolean
   challenge?: string
@@ -13,15 +13,21 @@ interface Client {
 
 interface Operator {
   id: string
-  socket: any
+  socket: Socket
   connectedClientId?: string
+}
+
+type MessageQueueItem = {
+  type: 'call-request'
+  clientId: string
+  timestamp: Date
 }
 
 class BlindAssistanceServer {
   private io: Server
   private clients: Map<string, Client> = new Map()
   private operators: Map<string, Operator> = new Map()
-  private messageQueue: any[] = []
+  private messageQueue: MessageQueueItem[] = []
 
   constructor(port: number = 3001) {
     const server = createServer()
@@ -40,7 +46,7 @@ class BlindAssistanceServer {
   }
 
   private setupSocketHandlers() {
-    this.io.on('connection', (socket) => {
+    this.io.on('connection', (socket: Socket) => {
       console.log('New connection:', socket.id)
 
       // Handle client authentication
@@ -84,7 +90,7 @@ class BlindAssistanceServer {
     })
   }
 
-  private handleClientAuthInit(socket: any, data: { publicKey: string }) {
+  private handleClientAuthInit(socket: Socket, data: { publicKey: string }): void {
     try {
       const clientId = this.generateClientId(data.publicKey)
       const challenge = crypto.randomBytes(32).toString('hex')
@@ -112,7 +118,7 @@ class BlindAssistanceServer {
     }
   }
 
-  private handleClientAuthResponse(socket: any, data: { clientId: string, signature: string }) {
+  private handleClientAuthResponse(socket: Socket, data: { clientId: string, signature: string }): void {
     try {
       const client = this.clients.get(data.clientId)
       if (!client || !client.challenge) {
@@ -152,7 +158,7 @@ class BlindAssistanceServer {
     }
   }
 
-  private handleOperatorConnect(socket: any) {
+  private handleOperatorConnect(socket: Socket): void {
     const operatorId = socket.id
     const operator: Operator = {
       id: operatorId,
@@ -174,7 +180,7 @@ class BlindAssistanceServer {
     console.log(`Operator ${operatorId} connected`)
   }
 
-  private handleOperatorConnectToClient(socket: any, clientId: string) {
+  private handleOperatorConnectToClient(socket: Socket, clientId: string): void {
     const operator = this.operators.get(socket.id)
     const client = this.clients.get(clientId)
 
@@ -228,24 +234,32 @@ class BlindAssistanceServer {
     console.log(`Call request from client ${data.clientId}`)
   }
 
-  private handleDisconnect(socket: any) {
+  private handleDisconnect(socket: Socket): void {
     // Remove from clients
-    for (const [clientId, client] of this.clients.entries()) {
-      if (client.socket.id === socket.id) {
-        this.clients.delete(clientId)
-        this.notifyOperators('client-disconnected', clientId)
-        console.log(`Client ${clientId} disconnected`)
-        break
+    let disconnectedClientId: string | undefined
+    this.clients.forEach((client, clientId) => {
+      if (!disconnectedClientId && client.socket.id === socket.id) {
+        disconnectedClientId = clientId
       }
+    })
+
+    if (disconnectedClientId) {
+      this.clients.delete(disconnectedClientId)
+      this.notifyOperators('client-disconnected', disconnectedClientId)
+      console.log(`Client ${disconnectedClientId} disconnected`)
     }
 
     // Remove from operators
-    for (const [operatorId, operator] of this.operators.entries()) {
-      if (operator.socket.id === socket.id) {
-        this.operators.delete(operatorId)
-        console.log(`Operator ${operatorId} disconnected`)
-        break
+    let disconnectedOperatorId: string | undefined
+    this.operators.forEach((operator, operatorId) => {
+      if (!disconnectedOperatorId && operator.socket.id === socket.id) {
+        disconnectedOperatorId = operatorId
       }
+    })
+
+    if (disconnectedOperatorId) {
+      this.operators.delete(disconnectedOperatorId)
+      console.log(`Operator ${disconnectedOperatorId} disconnected`)
     }
   }
 
@@ -265,10 +279,10 @@ class BlindAssistanceServer {
     }
   }
 
-  private notifyOperators(event: string, data: any) {
-    for (const operator of this.operators.values()) {
+  private notifyOperators<T>(event: string, data: T): void {
+    this.operators.forEach((operator) => {
       operator.socket.emit(event, data)
-    }
+    })
   }
 
   // Public method to get server statistics
@@ -283,7 +297,7 @@ class BlindAssistanceServer {
 }
 
 // Start the server
-const server = new BlindAssistanceServer(3001)
+new BlindAssistanceServer(3001)
 
 // Export for potential testing or extension
 export default BlindAssistanceServer
